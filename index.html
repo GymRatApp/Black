@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GymGrind</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a72f0">
+<style>
+:root{
+  --bg:#eef0f4;--surface:#fff;--field:#e4e7ec;--ink:#0d1117;--muted:#6b7480;--line:#dfe3e9;--accent:#0a72f0;--accent-ink:#fff;
+  --ok:#1f8a5b;--danger:#d1323a;--gold:#c98a00;--shadow:0 1px 2px rgba(20,32,43,.05),0 6px 18px rgba(20,32,43,.06);
+  --navbg:rgba(255,255,255,.78);--navline:rgba(0,0,0,.08);--capbg:rgba(255,255,255,.72);
+  --head:"Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--surface:#1c1c1e;--field:#2c2c2e;--ink:#f5f5f7;--muted:#8e8e93;--line:#2c2c2e;--accent:#0a84ff;
+  --ok:#30d158;--danger:#ff6961;--gold:#ffd60a;--shadow:none;
+  --navbg:rgba(38,38,42,.72);--navline:rgba(255,255,255,.12);--capbg:rgba(14,14,18,.72);color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.4 var(--body)}
+body::before{content:"";position:fixed;top:-120px;left:50%;width:560px;height:320px;transform:translateX(-50%);pointer-events:none;z-index:0;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 26%,transparent),transparent)}
+button{font:inherit;color:inherit}
+
+/* --- przypięty nagłówek: po zjechaniu zmienia się w kapsułę --- */
+.brand{--e:cubic-bezier(.32,.72,0,1);--d:.5s;position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;
+  max-width:640px;margin:0 auto;height:76px;padding:0 28px;z-index:15;
+  display:flex;align-items:center;justify-content:space-between;transition:padding var(--d) var(--e)}
+.brand::before{content:"";position:absolute;z-index:-1;left:10px;right:10px;top:6px;bottom:6px;border-radius:34px;
+  background:var(--capbg);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 24px color-mix(in srgb,var(--accent) 22%,transparent);
+  opacity:0;transform:translateY(-14px) scale(.94);transform-origin:50% 0;pointer-events:none;
+  transition:opacity var(--d) var(--e),transform var(--d) var(--e)}
+html.hsc .brand::before{opacity:1;transform:none}
+.logo{font:800 32px/1 var(--head);letter-spacing:.02em;transform-origin:left center;transition:transform var(--d) var(--e)}
+.logo b{color:var(--accent)}
+.chip{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:var(--surface);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));font:700 20px/1 var(--head);
+  box-shadow:var(--shadow),0 0 14px 1px color-mix(in srgb,var(--accent) 25%,transparent);
+  transform-origin:right center;transition:transform var(--d) var(--e)}
+.chip small{font:600 12px/1 var(--body);color:var(--muted)}
+html.hsc .logo{transform:scale(.88)}
+html.hsc .chip{transform:scale(.9)}
+
+/* --- treść --- */
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 92px) 16px 170px}
+h1{font:800 36px/1 var(--head);margin:6px 0 14px;letter-spacing:.01em}
+h2{font:700 24px/1.1 var(--head);margin:0 0 6px}
+h3{font:700 19px/1.1 var(--head);margin:0 0 8px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.split{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+/* przyciski */
+.btn{border:0;border-radius:14px;padding:12px 20px;font:700 16px/1 var(--body);cursor:pointer;background:var(--accent);color:var(--accent-ink);
+  transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.96);filter:brightness(.92)}
+.btn.ghost{background:var(--field);color:var(--ink)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.gold{background:var(--gold);color:#111}
+.btn.line{background:none;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.4}
+
+/* wykres, pasek, kolory */
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:10px}
+.bars i{flex:1;border-radius:8px 8px 3px 3px;background:var(--accent);min-height:3px}
+.bars+.lbl{display:flex;gap:8px;margin-top:6px;font-size:12px;color:var(--muted)}.lbl span{flex:1;text-align:center}
+.prog{height:10px;border-radius:99px;background:var(--field);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:55%;border-radius:99px;background:var(--gold)}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw div{border-radius:14px;height:64px;display:flex;align-items:flex-end;padding:6px 8px;font:700 11px/1 var(--body);color:#fff}
+.li{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.li+.li{border-top:1px solid var(--line)}
+.li b{font:700 18px/1 var(--head)}
+.tag{font:700 12px/1 var(--body);padding:5px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.tg{width:51px;height:31px;border-radius:99px;border:0;background:color-mix(in srgb,var(--muted) 38%,transparent);position:relative;cursor:pointer;transition:background .25s}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.tg[aria-checked="true"]{background:var(--ok)}.tg[aria-checked="true"]::after{transform:translateX(20px)}
+input{width:100%;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:inherit}
+.page{animation:rise .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+
+/* --- dolna nawigacja --- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;
+  padding:0 16px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+nav .in{pointer-events:auto;position:relative;display:flex;gap:4px;width:min(300px,100%);background:var(--navbg);
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  border:1px solid var(--navline);border-radius:999px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+nav button{position:relative;z-index:1;flex:1;border:0;background:none;color:var(--muted);font:600 12px/1 var(--body);
+  padding:9px 0 8px;border-radius:999px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:color .2s}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{color:var(--accent)}
+nav .tpill{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;pointer-events:none;
+  background:color-mix(in srgb,var(--accent) 16%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent);
+  transition:transform .45s cubic-bezier(.22,1,.36,1),width .45s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){.brand,.brand::before,.logo,.chip,nav .tpill,.page{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="brand">
+  <div class="logo">Gym<b>Grind</b></div>
+  <div class="chip">🔥 1 <small>tyg. serii</small></div>
+</header>
+
+<main><h1 id="ttl">Start</h1><div id="view"></div></main>
+
+<nav><div class="in" id="tabs" role="tablist"><i class="tpill" aria-hidden="true"></i>
+  <button role="tab" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v10.5a1 1 0 0 0 1 1h3.5v-6h5v6H18a1 1 0 0 0 1-1V9"/></svg>Start</button>
+  <button role="tab" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><path d="M2.5 9.5v5M21.5 9.5v5M8 12h8"/></svg>Trening</button>
+  <button role="tab" data-tab="prof"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-3.9 3.7-6 7.5-6s6.9 2.1 7.5 6"/></svg>Profil</button>
+</div></nav>
+
+<script>
+(function(){
+  var el=document.documentElement,bar=document.getElementById('tabs'),pill=bar.querySelector('.tpill'),
+      btns=[].slice.call(bar.querySelectorAll('button')),ttl=document.getElementById('ttl'),view=document.getElementById('view');
+  var TITLES={home:'Start',train:'Trening',prof:'Profil'};
+
+  var sampleBars='<div class="bars"><i style="height:3%"></i><i style="height:3%"></i><i style="height:3%"></i><i style="height:3%"></i><i style="height:3%"></i><i style="height:3%"></i><i style="height:3%"></i><i style="height:100%"></i></div><div class="lbl"><span>12.10</span><span>19.10</span><span>26.10</span><span>02.11</span><span>09.11</span><span>16.11</span><span>23.11</span><span>30.11</span></div>';
+  var colors='<div class="sw"><div style="background:var(--accent)">accent</div><div style="background:var(--ok)">ok</div><div style="background:var(--danger)">danger</div><div style="background:var(--gold);color:#111">gold</div></div>';
+  var buttons='<div class="row"><button class="btn">Primary</button><button class="btn ghost">Ghost</button><button class="btn line">Outline</button><button class="btn ok">OK</button><button class="btn danger">Danger</button><button class="btn gold">Gold</button><button class="btn" disabled>Disabled</button></div>';
+
+  var PAGES={
+    home:
+      '<div class="card"><h2>Serie robocze – ostatnie 8 tygodni</h2><div class="muted">12 paź – 1 gru</div>'+sampleBars+'</div>'+
+      '<div class="card"><h2>Gotowość mięśni</h2><div class="split"><span>Pull</span><b style="color:var(--gold)">Za ~19 godz.</b></div><div class="prog"><i></i></div></div>'+
+      '<div class="card"><div class="split"><div><h3>Proponowany trening</h3><h2 style="font-size:34px">Pull</h2><div class="muted">7 ćwiczeń, ostatnio 30 lis</div></div><button class="btn">Start</button></div></div>'+
+      '<div class="card"><h2>Harmonogram</h2><div class="li"><b>Pon</b><span class="muted">Odpoczynek</span></div><div class="li"><b>Wto</b><span class="tag">dziś</span></div><div class="li"><b>Śro</b><span class="muted">Dotknij, aby przypisać plan</span></div><div class="li"><b>Czw</b><span class="muted">Push</span></div><div class="li"><b>Pią</b><span class="muted">Odpoczynek</span></div></div>',
+    train:
+      '<div class="card"><h2>Przyciski</h2><div class="muted" style="margin-bottom:12px">Wszystkie warianty do testów</div>'+buttons+'</div>'+
+      '<div class="card"><h2>Push</h2><div class="muted">6 ćwiczeń</div><div style="height:12px"></div><button class="btn block">Rozpocznij trening</button></div>'+
+      '<div class="card"><h2>Pull</h2><div class="muted">7 ćwiczeń</div><div style="height:12px"></div><button class="btn ghost block">Podgląd planu</button></div>'+
+      '<div class="card"><h2>Legs</h2><div class="muted">5 ćwiczeń</div><div style="height:12px"></div><button class="btn line block">Edytuj</button></div>'+
+      '<button class="btn danger block">Usuń wszystkie plany</button>',
+    prof:
+      '<div class="card"><h2>Kolory</h2><div class="muted" style="margin-bottom:12px">Paleta motywu</div>'+colors+'</div>'+
+      '<div class="card"><h2>Ustawienia</h2><div class="li"><span>Motyw ciemny</span><button class="tg" role="switch" aria-checked="true"></button></div><div class="li"><span>Wibracje</span><button class="tg" role="switch" aria-checked="false"></button></div><div class="li"><span>Dźwięk minutnika</span><button class="tg" role="switch" aria-checked="true"></button></div></div>'+
+      '<div class="card"><h2>Pole tekstowe</h2><div style="height:8px"></div><input placeholder="Twoje imię"><div style="height:10px"></div><input placeholder="Waga (kg)" inputmode="decimal"></div>'+
+      '<div class="card"><h2>Konto</h2><div style="height:8px"></div><button class="btn ghost block">Eksportuj dane</button><div style="height:10px"></div><button class="btn danger block">Wyczyść dane</button></div>'
+  };
+
+  function movePill(){
+    var b=bar.querySelector('[aria-selected="true"]');if(!b||!b.offsetWidth)return;
+    pill.style.width=b.offsetWidth+'px';pill.style.transform='translateX('+b.offsetLeft+'px)';
+  }
+  function select(tab){
+    if(!PAGES[tab])tab='home';
+    btns.forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab)});
+    ttl.textContent=TITLES[tab];
+    view.innerHTML='<div class="page">'+PAGES[tab]+'</div>';
+    try{localStorage.setItem('gg_tab',tab)}catch(e){}
+    movePill();
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    if(b.getAttribute('aria-selected')==='true'){window.scrollTo({top:0,behavior:'smooth'});return}
+    select(b.dataset.tab);window.scrollTo(0,0);u();
+  })});
+  view.addEventListener('click',function(e){
+    var t=e.target.closest('.tg');if(t)t.setAttribute('aria-checked',t.getAttribute('aria-checked')!=='true');
+  });
+  window.addEventListener('resize',movePill);
+
+  /* nagłówek -> kapsuła po zjechaniu w dół (histereza 24px / 8px) */
+  var on=false,q=false;
+  function u(){q=false;var y=window.pageYOffset||el.scrollTop||0;
+    if(!on&&y>24){on=true;el.classList.add('hsc')}else if(on&&y<8){on=false;el.classList.remove('hsc')}}
+  window.addEventListener('scroll',function(){if(!q){q=true;requestAnimationFrame(u)}},{passive:true});
+
+  var saved='home';try{saved=localStorage.getItem('gg_tab')||'home'}catch(e){}
+  select(saved);u();
+})();
+</script>
+</body>
+</html>
